@@ -398,15 +398,36 @@
     <div class="panel-section">
       <div class="section-header">
         <div>
-          <h3>🎁 Meta para el cartón gratis</h3>
+          <h3>🎁 Sistema de referidos</h3>
           <p class="section-desc">
-            Cambia cuántos referidos aprobados necesita cada cliente para solicitar su premio.
+            Configura la visibilidad del sistema de referidos en la consulta de clientes y la meta requerida para el premio.
           </p>
         </div>
       </div>
 
+      <div class="config-group" style="padding: 15px; background: #fff; border: 1px solid #e1e4e8; border-radius: 8px; margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap;">
+          <div>
+            <h4 style="margin: 0 0 5px 0;">Mostrar sistema de referidos en consulta</h4>
+            <p style="margin: 0; color: #5f6670; font-size: 0.9em;">
+              Permite o deshabilita que los clientes vean la barra de referidos, su enlace de invitación y el botón de reclamar cartón gratis al consultar sus cartones.
+            </p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggleMostrarReferidosConsulta">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div style="margin-top: 15px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <button type="button" id="guardarVisibilidadReferidosBtn" class="btn-primary" onclick="guardarConfigVisibilidadReferidosAdmin()">
+            💾 Guardar visibilidad
+          </button>
+          <p id="estadoVisibilidadReferidos" class="status-msg" aria-live="polite" style="margin: 0;"></p>
+        </div>
+      </div>
+
       <div class="config-group">
-        <label for="metaReferidosCartonGratis">Cantidad de referidos:</label>
+        <label for="metaReferidosCartonGratis">Cantidad de referidos para cartón gratis:</label>
         <div class="input-row">
           <input type="number"
                  id="metaReferidosCartonGratis"

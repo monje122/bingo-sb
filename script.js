@@ -1386,6 +1386,90 @@ async function guardarMetaReferidosAdmin() {
   }
 }
 
+async function obtenerConfigVisibilidadReferidos() {
+  const remoto = await getConfigValue('mostrar_referidos_consulta', null);
+  if (remoto !== null && remoto !== undefined) {
+    return remoto === 'true';
+  }
+  const local = localStorage.getItem('bingo_mostrar_referidos_consulta');
+  if (local !== null && local !== undefined) {
+    return local === 'true';
+  }
+  return false;
+}
+
+async function cargarConfigVisibilidadReferidosAdmin() {
+  const check = document.getElementById('toggleMostrarReferidosConsulta');
+  const estado = document.getElementById('estadoVisibilidadReferidos');
+  if (!check) return;
+
+  let activo = false;
+  try {
+    const { data } = await supabase
+      .from('configuracion')
+      .select('valore')
+      .eq('clave', 'mostrar_referidos_consulta')
+      .maybeSingle();
+
+    if (data && data.valore !== null && data.valore !== undefined) {
+      activo = data.valore === 'true';
+    } else {
+      activo = localStorage.getItem('bingo_mostrar_referidos_consulta') === 'true';
+    }
+  } catch (err) {
+    activo = localStorage.getItem('bingo_mostrar_referidos_consulta') === 'true';
+  }
+
+  check.checked = activo;
+  if (estado) {
+    estado.textContent = activo
+      ? '✅ Estado actual: VISIBLE en la consulta de clientes.'
+      : '🚫 Estado actual: OCULTO en la consulta de clientes.';
+  }
+}
+
+async function guardarConfigVisibilidadReferidosAdmin() {
+  const check = document.getElementById('toggleMostrarReferidosConsulta');
+  const boton = document.getElementById('guardarVisibilidadReferidosBtn');
+  const estado = document.getElementById('estadoVisibilidadReferidos');
+  if (!check) return;
+
+  const activo = check.checked;
+  const valor = activo ? 'true' : 'false';
+  const textoOriginal = boton?.textContent || 'Guardar visibilidad';
+
+  if (boton) {
+    boton.disabled = true;
+    boton.textContent = 'Guardando…';
+  }
+
+  try {
+    localStorage.setItem('bingo_mostrar_referidos_consulta', valor);
+    const ok = await setConfigValue('mostrar_referidos_consulta', valor);
+
+    configuracionPublicaCache = null;
+    if (estado) {
+      estado.textContent = activo
+        ? '✅ Guardado: Sistema de referidos VISIBLE en consulta.'
+        : '✅ Guardado: Sistema de referidos OCULTO en consulta.';
+    }
+    alert(
+      activo
+        ? '✅ Guardado: El sistema de referidos ahora se mostrará en la consulta de cartones.'
+        : '✅ Guardado: El sistema de referidos ha sido ocultado de la consulta de cartones.'
+    );
+  } catch (error) {
+    console.error('Error guardando visibilidad de referidos:', error);
+    if (estado) estado.textContent = 'Guardado localmente.';
+    alert('Guardado localmente. Error en base de datos: ' + (error?.message || error));
+  } finally {
+    if (boton) {
+      boton.disabled = false;
+      boton.textContent = textoOriginal;
+    }
+  }
+}
+
 // ==================== FUNCIONES EXISTENTES ====================
 
 async function obtenerMontoTotalRecaudado() {
@@ -1490,8 +1574,18 @@ window.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('guardarModoCartonesBtn')?.addEventListener('click', guardarModoCartones);
     document.getElementById('modoCartonesSelect')?.addEventListener('change', cambiarModoCartones);
     document.getElementById('guardarMetaReferidosBtn')?.addEventListener('click', guardarMetaReferidosAdmin);
+    document.getElementById('guardarVisibilidadReferidosBtn')?.addEventListener('click', guardarConfigVisibilidadReferidosAdmin);
+    document.getElementById('toggleMostrarReferidosConsulta')?.addEventListener('change', e => {
+      const estado = document.getElementById('estadoVisibilidadReferidos');
+      if (estado) {
+        estado.textContent = e.target.checked
+          ? 'Seleccionado: VISIBLE (presiona "Guardar visibilidad" para aplicar).'
+          : 'Seleccionado: OCULTO (presiona "Guardar visibilidad" para aplicar).';
+      }
+    });
 
     await cargarConfigBarraProgresoAdmin();
+    await cargarConfigVisibilidadReferidosAdmin();
     document.getElementById('overlay-carga')?.style.setProperty('display', 'none');
     await entrarAdmin();
     return;
@@ -2532,9 +2626,19 @@ function ocultarProgramaReferidos() {
   document.getElementById('programa-referidos')?.classList.add('oculto');
   cedulaReferidosActiva = '';
   resumenReferidosActual = null;
+  const desc = document.getElementById('desc-consulta-usuario');
+  if (desc) {
+    desc.textContent = 'Ingresa tu cédula para revisar tus compras y el estado de tus cartones.';
+  }
 }
 
 async function actualizarProgramaReferidos(cedula) {
+  const activo = await obtenerConfigVisibilidadReferidos();
+  if (!activo) {
+    ocultarProgramaReferidos();
+    return;
+  }
+
   const cedulaLimpia = normalizarCedulaReferidos(cedula);
   const tarjeta = document.getElementById('programa-referidos');
   const contador = document.getElementById('contador-referidos');
@@ -2547,6 +2651,11 @@ async function actualizarProgramaReferidos(cedula) {
   const estadoPremio = document.getElementById('estado-carton-gratis');
 
   if (!cedulaLimpia || !tarjeta) return;
+
+  const desc = document.getElementById('desc-consulta-usuario');
+  if (desc) {
+    desc.textContent = 'Ingresa tu cédula para revisar tus compras y tu progreso de invitaciones.';
+  }
 
   cedulaReferidosActiva = cedulaLimpia;
   tarjeta.classList.remove('oculto');
@@ -3236,7 +3345,12 @@ async function consultarCartones() {
     return;
   }
 
-  await actualizarProgramaReferidos(cedula);
+  const mostrarReferidos = await obtenerConfigVisibilidadReferidos();
+  if (mostrarReferidos) {
+    await actualizarProgramaReferidos(cedula);
+  } else {
+    ocultarProgramaReferidos();
+  }
 
   const tieneAprobada = todas.some(i => i.estado === 'aprobado');
   const tienePendiente = todas.some(i => i.estado === 'pendiente');
@@ -3540,6 +3654,7 @@ await Promise.all([
   cargarPromocionesAdmin(),
   cargarEnlacesAdmin(),
   cargarMetaReferidosAdmin(),
+  cargarConfigVisibilidadReferidosAdmin(),
   cargarSolicitudesCartonGratisAdmin()
 ]);
 
@@ -5716,5 +5831,8 @@ window.activarCohetes = activarCohetes;
 window.mostrarSeccion = mostrarSeccion;
 window.forzarCerrarSesionRemota = forzarCerrarSesionRemota;
 window.recuperarPasswordAdmin = recuperarPasswordAdmin;
+window.cargarConfigVisibilidadReferidosAdmin = cargarConfigVisibilidadReferidosAdmin;
+window.guardarConfigVisibilidadReferidosAdmin = guardarConfigVisibilidadReferidosAdmin;
+window.obtenerConfigVisibilidadReferidos = obtenerConfigVisibilidadReferidos;
 
 console.log('✅ Sistema de sesión única configurado correctamente');

@@ -153,7 +153,8 @@ values
   ('pago_banco', 'Banco de Venezuela (0102)', null),
   ('pago_telefono', '0424-4687496', null),
   ('pago_cedula', '25476241', null),
-  ('imagen_premios_inicio', '', null)
+  ('imagen_premios_inicio', '', null),
+  ('mostrar_referidos_consulta', 'false', null)
 on conflict (clave) do nothing;
 
 insert into public.configuracion (clave, valore, valor)
@@ -319,7 +320,8 @@ as $$
     'ventas_abierta','tiempo_reserva_minutos','mostrar_barra_progreso',
     'meta_referidos','terminos_version','link_whatsapp','youtube_live',
     'youtube_url','facebook_url','instagram_url','whatsapp_contacto',
-    'pago_banco','pago_telefono','pago_cedula','imagen_premios_inicio'
+    'pago_banco','pago_telefono','pago_cedula','imagen_premios_inicio',
+    'mostrar_referidos_consulta'
   ]) or c.clave ~ '^promo[1-4]_(activa|descripcion|cantidad|precio)$'
   order by c.clave;
 $$;
