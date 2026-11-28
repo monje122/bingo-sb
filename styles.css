@@ -441,7 +441,8 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
   width: auto;
 }
 
@@ -498,183 +499,37 @@ button:disabled {
   font-size: 24px;
 }
 
-/* ==================== BOTONES WHATSAPP INICIO (MÓVIL & ESCRITORIO) ==================== */
-.whatsapp-inicio-bloque {
-  width: 100%;
-  max-width: 400px;
-  margin: 22px auto 16px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1.5px solid rgba(37, 211, 102, 0.45);
-  border-radius: 18px;
-  padding: 14px 14px 16px;
-  box-shadow: 0 8px 24px rgba(18, 140, 126, 0.16);
-  box-sizing: border-box;
-  animation: fadeIn 0.4s ease;
+/* Tooltips e interacción para iconos de redes sociales y WhatsApp */
+.redes-iconos a {
+  position: relative;
 }
 
-.whatsapp-inicio-titulo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 13.5px;
-  font-weight: 800;
-  color: #075e54;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(37, 211, 102, 0.22);
-}
-
-.wa-header-svg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
-.whatsapp-botones-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-}
-
-.btn-wa-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px 15px;
-  border-radius: 14px;
-  text-decoration: none;
-  color: #ffffff !important;
-  box-sizing: border-box;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, filter 0.2s ease;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  cursor: pointer;
-}
-
-/* 1. Chat directo (0424-7416026) */
-.btn-wa-chat {
-  background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
-}
-
-/* 2. Grupo de WhatsApp */
-.btn-wa-grupo {
-  background: linear-gradient(135deg, #1fa855 0%, #075E54 100%);
-}
-
-/* 3. Canal de WhatsApp */
-.btn-wa-canal {
-  background: linear-gradient(135deg, #00a884 0%, #005c4b 100%);
-}
-
-.btn-wa-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 7px 18px rgba(18, 140, 126, 0.38);
-  filter: brightness(1.04);
-}
-
-.btn-wa-card:active {
-  transform: scale(0.98);
-  filter: brightness(0.94);
-}
-
-.btn-wa-icon-wrap {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  background: rgba(255, 255, 255, 0.22);
-  border-radius: 50%;
-  flex-shrink: 0;
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.3);
-}
-
-.btn-wa-svg {
-  width: 22px;
-  height: 22px;
-  display: block;
-}
-
-.btn-wa-text-wrap {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-}
-
-.btn-wa-title {
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1.25;
+.redes-iconos a[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: rgba(18, 30, 49, 0.94);
   color: #ffffff;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  letter-spacing: 0.2px;
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
 }
 
-.btn-wa-sub {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.25;
-  color: rgba(255, 255, 255, 0.92);
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.btn-wa-arrow {
-  font-size: 16px;
-  color: rgba(255, 255, 255, 0.85);
-  font-weight: bold;
-  flex-shrink: 0;
-  transition: transform 0.2s ease;
-  padding-left: 4px;
-}
-
-.btn-wa-card:hover .btn-wa-arrow {
-  transform: translateX(3px);
-  color: #ffffff;
-}
-
-/* Optimización para pantallas de teléfono */
-@media (max-width: 420px) {
-  .whatsapp-inicio-bloque {
-    padding: 12px 10px 14px;
-    border-radius: 16px;
-    margin: 18px auto 14px;
-  }
-  .whatsapp-inicio-titulo {
-    font-size: 12.5px;
-    margin-bottom: 10px;
-    padding-bottom: 6px;
-  }
-  .btn-wa-card {
-    padding: 10px 12px;
-    gap: 10px;
-    border-radius: 12px;
-  }
-  .btn-wa-icon-wrap {
-    width: 36px;
-    height: 36px;
-  }
-  .btn-wa-svg {
-    width: 20px;
-    height: 20px;
-  }
-  .btn-wa-title {
-    font-size: 14px;
-  }
-  .btn-wa-sub {
-    font-size: 11px;
-  }
+.redes-iconos a[data-tooltip]:hover::after,
+.redes-iconos a[data-tooltip]:focus::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
 }
 
 .estado-circulo {
@@ -848,8 +703,8 @@ button:disabled {
     inset: auto;
     transform: none;
     flex-direction: column;
-    width: min(100%, 360px);
-    max-width: 360px;
+    width: min(100%, 390px);
+    max-width: 390px;
     margin: 30px auto 12px;
     padding: 12px 14px;
     border-radius: 26px;
@@ -862,12 +717,16 @@ button:disabled {
   }
 
   .redes-iconos {
-    gap: 13px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
     width: 100%;
   }
 
   .redes-iconos a {
-    flex-basis: 42px;
+    flex: 0 0 42px;
     width: 42px;
     height: 42px;
   }
